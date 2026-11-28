@@ -11,6 +11,7 @@ import Extensao from './components/Extensao'
 import { defaultPortfolioData, isPortfolioData } from './types/portfolio'
 import type { PortfolioData } from './types/portfolio'
 import { getSupabaseClient } from '../lib/supabase/client'
+import ParticleBackground from './components/particleBackground'
 
 export default function HOME () {
   const [portfolio, setPortfolio] = useState<PortfolioData>(defaultPortfolioData)
@@ -72,9 +73,10 @@ export default function HOME () {
 
   return (
     <main className="text-center">
+      <ParticleBackground/>
       {portfolioError && (
         <p role="alert" className="mx-auto mt-3 max-w-3xl rounded bg-red-100 p-3 text-red-900">
-          {portfolioError} O conteúdo inicial está sendo exibido até a configuração ser corrigida.
+          {portfolioError} Aguardando Dados
         </p>
       )}
       <Cabecario nome={portfolio.siteName}/>
