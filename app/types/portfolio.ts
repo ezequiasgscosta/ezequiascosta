@@ -2,7 +2,6 @@ export type ContactItem = {
   id: string
   label: string
   url: string
-  /** Ícone usado no layout desktop (pasta public). */
   icon?: string
 }
 
@@ -10,7 +9,6 @@ export type PortfolioLink = {
   id: string
   name: string
   url: string
-  /** true = mostra botão de download em vez de prévia (ex.: APK). */
   download?: boolean
 }
 
@@ -18,92 +16,106 @@ export type CertificateItem = {
   id: string
   name: string
   mimeType: string
-  /** Caminho no bucket "portfolio-media" do Supabase. */
   storagePath?: string
-  /** Arquivo local em /public, usado quando não há storagePath. */
   fileUrl?: string
   institution?: string
   year?: string
 }
 
+export const PANEL_IDS = ['objetivos', 'missao', 'soft', 'hard', 'hobbies', 'lazer'] as const
+export type PanelId = (typeof PANEL_IDS)[number]
+
+export type PortfolioPanelItem = {
+  title: string
+  text: string
+  icon?: string
+  rating?: number
+}
+
+export type PortfolioPanel = {
+  title: string
+  description?: string
+  items: PortfolioPanelItem[]
+}
+
 export type PortfolioData = {
   siteName: string
   heroBackgroundUrl: string
-  bio: { facts: string[]; imageUrl: string; text?: string }
+  bio: { facts: string[]; imageUrl: string; text: string }
   contacts: ContactItem[]
   projects: PortfolioLink[]
   certificates: CertificateItem[]
   extension: PortfolioLink[]
+  panels: Record<PanelId, PortfolioPanel>
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
 export function isPortfolioData(value: unknown): value is PortfolioData {
-  if (!value || typeof value !== 'object') return false
-  const d = value as Record<string, unknown>
-  const bio = d.bio as Record<string, unknown> | undefined
+  if (!isRecord(value) || !isRecord(value.bio) || !isRecord(value.panels)) return false
+
+  const bio = value.bio
+  const panels = value.panels
+  const validPanel = (panel: unknown) =>
+    isRecord(panel) &&
+    typeof panel.title === 'string' &&
+    (panel.description === undefined || typeof panel.description === 'string') &&
+    Array.isArray(panel.items) &&
+    panel.items.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.title === 'string' &&
+        typeof item.text === 'string' &&
+        (item.icon === undefined || typeof item.icon === 'string') &&
+        (item.rating === undefined ||
+          (typeof item.rating === 'number' && item.rating >= 0 && item.rating <= 5)),
+    )
+
   return (
-    typeof d.siteName === 'string' &&
-    typeof d.heroBackgroundUrl === 'string' &&
-    !!bio &&
-    Array.isArray(bio.facts) &&
+    typeof value.siteName === 'string' &&
+    typeof value.heroBackgroundUrl === 'string' &&
     typeof bio.imageUrl === 'string' &&
-    ['contacts', 'projects', 'certificates', 'extension'].every((k) => Array.isArray(d[k]))
+    typeof bio.text === 'string' &&
+    isStringArray(bio.facts) &&
+    Array.isArray(value.contacts) &&
+    value.contacts.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.id === 'string' &&
+        typeof item.label === 'string' &&
+        typeof item.url === 'string' &&
+        (item.icon === undefined || typeof item.icon === 'string'),
+    ) &&
+    ['projects', 'extension'].every(
+      (key) =>
+        Array.isArray(value[key]) &&
+        value[key].every(
+          (item) =>
+            isRecord(item) &&
+            typeof item.id === 'string' &&
+            typeof item.name === 'string' &&
+            typeof item.url === 'string' &&
+            (item.download === undefined || typeof item.download === 'boolean'),
+        ),
+    ) &&
+    Array.isArray(value.certificates) &&
+    value.certificates.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.id === 'string' &&
+        typeof item.name === 'string' &&
+        typeof item.mimeType === 'string' &&
+        (item.storagePath === undefined || typeof item.storagePath === 'string') &&
+        (item.fileUrl === undefined || typeof item.fileUrl === 'string') &&
+        (item.institution === undefined || typeof item.institution === 'string') &&
+        (item.year === undefined || typeof item.year === 'string'),
+    ) &&
+    PANEL_IDS.every((id) => validPanel(panels[id]))
   )
-}
-
-export const defaultBioText =
-  'Sou apaixonado por tecnologia e desenvolvimento. Atualmente estudo programação e venho desenvolvendo projetos com HTML, CSS, JavaScript, React e partindo pro Java, buscando evoluir cada vez mais na área. Gosto de criar soluções práticas, aprender novas tecnologias e transformar ideias em projetos reais. Meu objetivo é me tornar um desenvolvedor full stack, contribuindo para projetos inovadores e impactantes. Sou músico, toco teclado, violão, contrabaixo e guitarra, e acredito que a criatividade musical complementa minha abordagem na programação, trazendo inovação e originalidade aos meus projetos.'
-
-const cert = (
-  id: string,
-  name: string,
-  institution: string,
-  year: string,
-  fileUrl?: string,
-) => ({ id, name, institution, year, fileUrl, mimeType: 'application/pdf' })
-
-/** Dados usados quando o Supabase não está configurado (ou falha). */
-export const defaultPortfolioData: PortfolioData = {
-  siteName: 'Ezequias Gabriel Souza da Costa',
-  heroBackgroundUrl: '/arquivos/eu.png',
-  bio: {
-    imageUrl: '/arquivos/eu.png',
-    facts: ['26 anos', 'Casado', 'Moto própria', 'Casa própria', 'Não bebe', 'Não fuma'],
-    text: defaultBioText,
-  },
-  contacts: [
-    { id: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/5516991910580', icon: '/arquivos/whatsapp.png' },
-    { id: 'github', label: 'GitHub', url: 'https://github.com/ezequiasgscosta', icon: '/arquivos/github.png' },
-    {
-      id: 'email',
-      label: 'Email',
-      url: 'mailto:ezequiasgscosta@gmail.com?subject=Contato%20pelo%20site&body=Ol%C3%A1,%20vim%20pelo%20seu%20site.',
-      icon: '/arquivos/email.png',
-    },
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      url: 'https://www.linkedin.com/in/ezequias-gs-costa-0b1183351/',
-      icon: '/arquivos/linkedin.png',
-    },
-  ],
-  projects: [
-    { id: 'portfolio', name: 'Portfólio', url: 'https://ezequiasgscosta.com.br' },
-    { id: 'loja', name: 'Loja Virtual', url: 'https://cantinhodavih.vercel.app/' },
-    { id: 'apk', name: 'Cantinho da Vih (APK)', url: '/arquivos/cantinhodavih.apk', download: true },
-    // TODO: no HTML original o "Demo" do estacionamento apontava para a loja. Troque pela URL certa.
-    { id: 'estacionamento', name: 'Sistema de Estacionamento', url: 'https://cantinhodavih.vercel.app/' },
-  ],
-  certificates: [
-    cert('python', 'Linguagem de Programação Python Básico', 'Fundação Bradesco', '2026', '/arquivos/pyton.pdf'),
-    cert('fundamentos-ti', 'Fundamentos de TI: Hardware e Software', 'Fundação Bradesco', '2026', '/arquivos/fundamentosdeti.pdf'),
-    cert('site-simples', 'Crie um site simples usando HTML, CSS e JavaScript', 'Fundação Bradesco', '2026', '/arquivos/criandositesimples.pdf'),
-    cert('banco-dados', 'Administrando Banco de Dados', 'Fundação Bradesco', '2026', '/arquivos/admbancodedados.pdf'),
-    cert('big-data', 'Big Data', 'Fac Faculdade do Comércio', '2025'),
-    cert('logica', 'Lógica de Programação', 'Fundação Bradesco', '2025', '/arquivos/logicadeprogramacao.pdf'),
-    cert('info-basica', 'Informática Básica - Windows e Pacote Office', 'Fundação Bradesco', '2024', '/arquivos/informaticabasica.pdf'),
-    cert('intro-js', 'Introdução à programação com JavaScript', 'Senac', '2024', '/arquivos/logicadeprogramacao.pdf'),
-    cert('html-css', 'HTML e CSS', 'Curso em Vídeo', '2024'),
-    cert('edu-financeira', 'Educação financeira', 'Senac', '2024', '/arquivos/educacaofinanceira.pdf'),
-  ],
-  extension: [],
 }

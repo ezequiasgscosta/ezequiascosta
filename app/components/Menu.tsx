@@ -1,5 +1,8 @@
 'use client'
 
+import { PANEL_IDS } from '../types/portfolio'
+import type { PanelId, PortfolioData } from '../types/portfolio'
+
 type MenuProps = {
     onClose: () => void
     onQuemSou: () => void
@@ -7,6 +10,9 @@ type MenuProps = {
     onContatos: () => void
     onCertificados: () => void
     onExtensao: () => void
+    onPainel: (id: PanelId) => void
+    panels: PortfolioData['panels']
+    hasExtension: boolean
 }
 
 export default function Menu ({
@@ -16,17 +22,27 @@ export default function Menu ({
     onContatos,
     onCertificados,
     onExtensao,
+    onPainel,
+    panels,
+    hasExtension,
 }: MenuProps) {
     
     return (
-        <menu id="menu-opcoes" className="menu-botoes fixed top-1/3 left-1/2  z-50 grid w-[80vw] -translate-x-1/2 grid-cols-1 gap-6
-                                            md:w-[50vw] md:gap-5 md:top-1/4 lg:gap-6 lg:top-1/4">
-            <button type="button" className="botao-voltar" onClick={onClose}>Voltar</button>
+        <menu
+            id="menu-opcoes"
+            className="menu-botoes nx fixed left-1/2 top-1/2 z-50 grid max-h-[78dvh] w-[92vw] -translate-x-1/2 -translate-y-1/2 grid-cols-2 gap-3 overflow-y-auto rounded-2xl p-4 md:w-[70vw]"
+        >
+            <button type="button" className="botao-voltar col-span-2" onClick={onClose}>Voltar</button>
             <button type="button" onClick={onQuemSou}>QUEM SOU</button>
             <button type="button" onClick={onProjetos}>PROJETOS</button>
             <button type="button" onClick={onContatos}>CONTATO</button>
             <button type="button" onClick={onCertificados}>CERTIFICADOS</button>
-            <button type="button" onClick={onExtensao}>EXTENSÃO</button>
+            {hasExtension && <button type="button" onClick={onExtensao}>EXTENSÃO</button>}
+            {PANEL_IDS.map((id) => (
+                <button type="button" key={id} onClick={() => onPainel(id)}>
+                    {panels[id].title}
+                </button>
+            ))}
         </menu>
     )
 }

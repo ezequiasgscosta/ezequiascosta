@@ -457,6 +457,26 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
 }
+.painel-descricao {
+  grid-column: 1 / -1;
+  color: #d0d0d0;
+  line-height: 1.7;
+}
+.painel-item {
+  position: relative;
+  border-radius: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(56, 49, 49, 0.8), rgba(70, 60, 60, 0.8));
+}
+.painel-item h3 { margin: 0 0 10px; color: #ffff00; }
+.painel-item p { margin: 0; color: #d0d0d0; line-height: 1.5; }
+.painel-item-objetivos { border-left: 4px solid #ffff00; }
+.painel-item-soft { border: 2px solid rgba(255, 255, 0, 0.3); }
+.painel-item-hard { border-left: 4px solid #ffa500; }
+.painel-item-hard h3 { color: #ffa500; }
+.painel-item-hobbies { border: 2px solid rgba(255, 165, 0, 0.5); text-align: center; }
+.painel-item-lazer { border: 2px solid rgba(255, 255, 0, 0.3); text-align: center; }
+.painel-icone { display: block; margin-bottom: 10px; font-size: 2.5rem; }
 .overlay {
   position: fixed;
   top: 0;

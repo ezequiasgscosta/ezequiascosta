@@ -87,19 +87,24 @@ body {
     font-family: var(--nf-belleza), serif;
     font-weight: 400;
   }
+  .menu-botoes {
+    background: transparent;
+  }
   .menu-botoes button {
     width: 100%;
     border-radius: 1rem;
-    padding: 1rem;
-    font-size: 1.5rem;
-    background: var(--color-bg-cinza);
+    min-height: 3.25rem;
+    padding: 0.75rem;
+    font-size: clamp(0.9rem, 3.8vw, 1.2rem);
+    overflow-wrap: anywhere;
+    background: transparent;
     transition: background-color 0.2s ease;
   }
   .menu-botoes button:hover:not(:disabled) {
     background: var(--color-roxo-meio);
   }
   .menu-botoes .botao-voltar {
-    background: var(--color-roxo-escuro);
+    background: transparent;
   }
   .quemsou h1 {
     margin: 0.4rem 0;

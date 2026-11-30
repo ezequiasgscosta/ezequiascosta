@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Popups from './Popups'
 import type { CertificatePreview, PopupId } from './Popups'
-import { PAINEIS } from './PaineisDesktop'
-import type { PainelId } from './PaineisDesktop'
-import { defaultBioText } from '../types/portfolio'
-import type { ContactItem, PortfolioData } from '../types/portfolio'
+import { PainelConteudo } from './PaineisDesktop'
+import type { ContactItem, PanelId, PortfolioData } from '../types/portfolio'
 
 type DesktopLayoutProps = {
   portfolio: PortfolioData
@@ -18,7 +16,7 @@ type ItemMenu = {
   img: string
   alt: string
   label: string
-  acao: { popup: PopupId } | { painel: PainelId }
+  acao: { popup: PopupId } | { painel: PanelId }
 }
 
 const MENU_ESQUERDO: ItemMenu[] = [
@@ -40,7 +38,7 @@ const MENU_INFERIOR: ItemMenu[] = [
 export default function DesktopLayout({ portfolio, certificados }: DesktopLayoutProps) {
   const [perfilAberto, setPerfilAberto] = useState(false)
   const [popup, setPopup] = useState<PopupId | null>(null)
-  const [painel, setPainel] = useState<PainelId | null>(null)
+  const [painel, setPainel] = useState<PanelId | null>(null)
   const [contatoSel, setContatoSel] = useState<ContactItem | null>(null)
 
   const fecharPopup = useCallback(() => setPopup(null), [])
@@ -62,6 +60,14 @@ export default function DesktopLayout({ portfolio, certificados }: DesktopLayout
           { classe: 'esquerda6', img: 'projetos.png', alt: 'extensão', label: 'Extensão', acao: { popup: 'extensao' } },
         ]
       : MENU_ESQUERDO
+  const menuInferior = MENU_INFERIOR.map((item) => {
+    if (!('painel' in item.acao)) return item
+    return { ...item, label: portfolio.panels[item.acao.painel].title }
+  })
+  const menuPrincipal = menuEsquerdo.map((item) => {
+    if (!('painel' in item.acao)) return item
+    return { ...item, label: portfolio.panels[item.acao.painel].title }
+  })
 
   function executar(acao: ItemMenu['acao']) {
     if ('popup' in acao) setPopup(acao.popup)
@@ -96,7 +102,7 @@ export default function DesktopLayout({ portfolio, certificados }: DesktopLayout
               onMouseLeave={() => setPerfilAberto(false)}
             >
               <div className="foto-perfil">
-                <img src="/arquivos/fotoperfil.png" alt="" />
+                <img src={imagemPerfil} alt="" />
               </div>
               <h1>Perfil</h1>
             </div>
@@ -120,7 +126,7 @@ export default function DesktopLayout({ portfolio, certificados }: DesktopLayout
         {/* ===== centro ===== */}
         <div id="centro">
           <div className="paicentro1">
-            {menuEsquerdo.map((item) => (
+            {menuPrincipal.map((item) => (
               <div
                 key={item.classe}
                 className={item.classe}
@@ -167,7 +173,7 @@ export default function DesktopLayout({ portfolio, certificados }: DesktopLayout
           </div>
 
           <div className="paibaixo2">
-            {MENU_INFERIOR.map((item) => (
+            {menuInferior.map((item) => (
               <div
                 key={item.label}
                 className={item.classe}
@@ -206,27 +212,29 @@ export default function DesktopLayout({ portfolio, certificados }: DesktopLayout
               <h1>
                 Olá, eu sou o <span className="nome">{portfolio.siteName}!</span>
                 <br />
-                {portfolio.bio.text ?? defaultBioText}
+                {portfolio.bio.text}
               </h1>
             </div>
           </div>
         </div>
 
         {/* ===== painéis exclusivos do layout desktop ===== */}
-        {(Object.keys(PAINEIS) as PainelId[]).map((id) => (
+        {(Object.keys(portfolio.panels) as PanelId[]).map((id) => (
           <div
             key={id}
             className={`secaoOculta${painel === id ? ' ativo' : ''}`}
             role="dialog"
-            aria-label={PAINEIS[id].titulo}
+            aria-label={portfolio.panels[id].title}
           >
             <div className="secaoTitulo">
               <button type="button" className="btnFechar" aria-label="Fechar" onClick={fecharPainel}>
                 &times;
               </button>
-              <h1>{PAINEIS[id].titulo}</h1>
+              <h1>{portfolio.panels[id].title}</h1>
             </div>
-            <div className={`secaoConteudo ${PAINEIS[id].classe ?? ''}`}>{PAINEIS[id].conteudo}</div>
+            <div className={`secaoConteudo ${id === 'missao' ? 'missao-conteudo' : ''}`}>
+              <PainelConteudo id={id} painel={portfolio.panels[id]} />
+            </div>
           </div>
         ))}
         <div className={`overlay${painel ? ' ativo' : ''}`} onClick={fecharPainel} />

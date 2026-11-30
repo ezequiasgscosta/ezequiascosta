@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseClient } from '@/lib/supabase/client'
-import { defaultPortfolioData, isPortfolioData } from '../types/portfolio'
+import { isPortfolioData } from '../types/portfolio'
 import type { PortfolioData } from '../types/portfolio'
 import { useIsDesktop } from '../hooks/useIsDesktop'
 import ParticleBackground from './ParticleBackground'
@@ -12,9 +12,10 @@ import MobileLayout from './MobileLayout'
 import type { CertificatePreview } from './Popups'
 
 export default function PortfolioApp() {
-  const [portfolio, setPortfolio] = useState<PortfolioData>(defaultPortfolioData)
+  const [portfolio, setPortfolio] = useState<PortfolioData | null>(null)
   const [supabaseClient, setSupabaseClient] = useState<SupabaseClient | null>(null)
   const [portfolioError, setPortfolioError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const isDesktop = useIsDesktop()
 
   useEffect(() => {
@@ -22,7 +23,13 @@ export default function PortfolioApp() {
 
     async function loadPortfolio() {
       const client = getSupabaseClient()
-      if (!client) return // sem Supabase configurado: usa os dados padrão
+      if (!client) {
+        if (active) {
+          setPortfolioError('Configure as variáveis do Supabase para carregar o conteúdo do portfólio.')
+          setLoading(false)
+        }
+        return
+      }
       if (active) setSupabaseClient(client)
 
       try {
@@ -46,6 +53,8 @@ export default function PortfolioApp() {
             error instanceof Error ? error.message : 'Erro inesperado ao carregar o portfólio.',
           )
         }
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
@@ -55,7 +64,7 @@ export default function PortfolioApp() {
     }
   }, [])
 
-  const certificados: CertificatePreview[] = portfolio.certificates.map((certificate) => ({
+  const certificados: CertificatePreview[] = (portfolio?.certificates ?? []).map((certificate) => ({
     ...certificate,
     url:
       certificate.storagePath && supabaseClient
@@ -66,16 +75,21 @@ export default function PortfolioApp() {
   return (
     <>
       <ParticleBackground />
-      {portfolioError && (
+      {portfolioError && !portfolio && (
         <p
           role="alert"
           className="nx fixed left-1/2 top-2 z-[60] w-[90vw] max-w-3xl -translate-x-1/2 rounded bg-red-100 p-3 text-center text-red-900"
         >
-          {portfolioError} Exibindo os dados padrão.
+          {portfolioError}
         </p>
       )}
-      {isDesktop === true && <DesktopLayout portfolio={portfolio} certificados={certificados} />}
-      {isDesktop === false && <MobileLayout portfolio={portfolio} certificados={certificados} />}
+      {loading && (
+        <p className="nx fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-white">
+          Carregando portfólio...
+        </p>
+      )}
+      {portfolio && isDesktop === true && <DesktopLayout portfolio={portfolio} certificados={certificados} />}
+      {portfolio && isDesktop === false && <MobileLayout portfolio={portfolio} certificados={certificados} />}
     </>
   )
 }
