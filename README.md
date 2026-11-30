@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfólio unificado (HTML/CSS/JS + Next)
 
-## Getting Started
+Telas >= 1024px mostram o layout "game" (portfólio em HTML/CSS/JS, convertido para React).
+Telas < 1024px mostram o layout Next (menu + pop-ups). Os pop-ups do Next valem nos dois.
+Para mudar o ponto de corte, edite DESKTOP_MIN_WIDTH em `app/hooks/useIsDesktop.ts`.
 
-First, run the development server:
+## Passo a passo
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Criar o projeto (Tailwind v4 e App Router; aceite os padrões nas outras perguntas):
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+       npx create-next-app@latest portfolio --typescript --tailwind --eslint --app --no-src-dir --import-alias "@/*"
+       cd portfolio
+       npm install @supabase/supabase-js
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. Copie as pastas `app/` e `lib/` deste zip por cima das do projeto (substitua tudo).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Copie seus arquivos estáticos:
+   - pasta `arquivos/` do portfólio HTML  ->  `public/arquivos/`
+   - pasta `fonts/` (Barbra-High.otf e .ttf)  ->  `public/fonts/`
+   (Os PDFs, o APK e as imagens ficam em `public/arquivos/`.)
 
-## Learn More
+4. (Opcional) Supabase: crie `.env.local` com
 
-To learn more about Next.js, take a look at the following resources:
+       NEXT_PUBLIC_SUPABASE_URL=...
+       NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Sem isso, o site usa os dados padrão de `app/types/portfolio.ts`
+   (projetos, certificados, contatos e textos do seu HTML).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Rodar: `npm run dev` e redimensione a janela em torno de 1024px para ver a troca.
 
-## Deploy on Vercel
+## Onde editar
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Conteúdo (projetos, certificados, contatos, textos): `app/types/portfolio.ts`
+- Cores/fontes do lado Next: `app/globals.css` (bloco @theme)
+- Visual do lado desktop: `app/desktop.css`
+- Objetivos, missão, skills, hobbies e lazer (só desktop): `app/components/PaineisDesktop.tsx`

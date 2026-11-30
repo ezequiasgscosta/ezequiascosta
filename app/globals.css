@@ -1,26 +1,108 @@
-@import "tailwindcss";
+/* Tailwind v4 SEM o preflight: o preflight zera h1/img/button e mudaria o visual
+   do portfólio em HTML. Os resets abaixo valem só para a parte "Next" (.nx). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ===== Cores usadas pelos componentes do Next (ajuste para as suas) ===== */
+@theme {
+  --color-branco: #ffffff;
+  --color-cinza-claro: #d0d0d0;
+  --color-bg-cinza: #383131;
+  --color-sub-bg: #463c3c;
+  --color-roxo-meio: #5b3f8c;
+  --color-roxo-escuro: #2e1f4d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-open-sans: var(--nf-open-sans), ui-sans-serif, sans-serif;
+  --font-belleza: var(--nf-belleza), serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  margin: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  background-color: #020611;
+  background-image: radial-gradient(circle at center, #0b2a4a, #020611);
+  background-attachment: fixed;
+}
+
+@layer base {
+  .nx {
+    font-family: var(--nf-open-sans), ui-sans-serif, sans-serif;
+    color: var(--color-branco);
+    line-height: 1.5;
+  }
+  .nx *,
+  .nx *::before,
+  .nx *::after {
+    box-sizing: border-box;
+  }
+  .nx h1,
+  .nx h2,
+  .nx h3,
+  .nx p,
+  .nx menu {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .nx menu {
+    padding: 0;
+    list-style: none;
+  }
+  .nx img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .nx iframe {
+    display: block;
+  }
+  .nx a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  .nx button {
+    font: inherit;
+    cursor: pointer;
+    color: var(--color-branco);
+    background: var(--color-sub-bg);
+    border: 1px solid rgb(0 0 0 / 0.5);
+    border-radius: 0.75rem;
+    padding: 0.6rem 1.5rem;
+  }
+  .nx button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .belleza-regular {
+    font-family: var(--nf-belleza), serif;
+    font-weight: 400;
+  }
+  .menu-botoes button {
+    width: 100%;
+    border-radius: 1rem;
+    padding: 1rem;
+    font-size: 1.5rem;
+    background: var(--color-bg-cinza);
+    transition: background-color 0.2s ease;
+  }
+  .menu-botoes button:hover:not(:disabled) {
+    background: var(--color-roxo-meio);
+  }
+  .menu-botoes .botao-voltar {
+    background: var(--color-roxo-escuro);
+  }
+  .quemsou h1 {
+    margin: 0.4rem 0;
+    text-align: left;
+  }
 }
